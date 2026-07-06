@@ -1,0 +1,26 @@
+{
+  "name": "infinite-survival",
+  "version": "0.1.0",
+  "description": "Infinite Survival — a deterministic, event-driven open-world survival simulation engine with procedural living cities.",
+  "type": "module",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/judahrumende/Draft"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "demo": "npm run build && node dist/demo/run.js",
+    "demo:chronicle": "npm run build && node dist/demo/run.js --days 120 --chronicle"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "typescript": "^6.0.3",
+    "vitest": "^4.1.10"
+  }
+}
