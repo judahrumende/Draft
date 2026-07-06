@@ -322,6 +322,12 @@ export const EntityDied = defineEvent<{ entity: Entity; cause: string; location?
 export const SkillLevelUp = defineEvent<{ entity: Entity; skill: SkillId; level: number }>(
   'skill:levelUp',
 );
+export const AnimalHunted = defineEvent<{
+  entity: Entity;
+  region: RegionId;
+  species: SpeciesId;
+  count: number;
+}>('survival:animalHunted');
 
 // ---------------------------------------------------------------------------
 // Building

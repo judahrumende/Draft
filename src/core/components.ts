@@ -36,3 +36,21 @@ export interface InterestPoint {
 }
 
 export const InterestPointC = defineComponent<InterestPoint>('core.interestPoint');
+
+/**
+ * Anything that can fight: the player (survival), guards/soldiers (npc),
+ * predators and prey (ecosystem). The combat module consumes these; other
+ * modules only attach them.
+ */
+export interface Combatant {
+  attack: number;
+  defense: number;
+  speed: number;
+  /** 0..1; below ~0.3 the combatant tries to flee. */
+  morale: number;
+  aggression: 'passive' | 'defensive' | 'aggressive';
+  /** Grouping tag: entities sharing a side never target each other. */
+  side: string;
+}
+
+export const CombatantC = defineComponent<Combatant>('core.combatant');

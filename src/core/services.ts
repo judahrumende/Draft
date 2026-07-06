@@ -178,6 +178,12 @@ export interface CityDirectory {
   buildingsOf(id: CityId): readonly BuildingView[];
   /** Apply a population delta (migration, plague, war). Clamped at 0. */
   adjustPopulation(id: CityId, delta: number, reason: string): void;
+  /**
+   * Register a player-founded settlement as a real city record (the building
+   * module calls this once thresholds are met). The city module emits
+   * SettlementFounded and manages the settlement like any other city.
+   */
+  foundSettlement(name: string, location: WorldPos, founder: Entity): CityId;
 }
 
 export const CityDirectoryKey = new ServiceKey<CityDirectory>('city.directory');
