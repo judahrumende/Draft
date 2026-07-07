@@ -61,8 +61,12 @@ function cityLine(c: CityView): string {
   return `  ${c.name.padEnd(22)} ${c.specialization.padEnd(18)} ${status.padEnd(11)} at (${Math.round(c.location.x)}, ${Math.round(c.location.y)}) stability ${c.stability.toFixed(2)} food ${Math.round(c.foodReserveDays)}d`;
 }
 
-/** Minimal survival autopilot so the demo player participates in the world. */
-function autopilot(engine: Engine, day: number): void {
+/**
+ * Minimal survival autopilot so the demo player participates in the world.
+ * Runs several times a day: keeping a wanderer alive takes more than one
+ * decision every 16 hours.
+ */
+function autopilot(engine: Engine, day: number, slot: number): void {
   const players = engine.services.get(PlayerKey);
   const entity = players.player();
   if (!entity || !engine.ecs.isAlive(entity)) return;
@@ -71,18 +75,27 @@ function autopilot(engine: Engine, day: number): void {
   const inventory = players.inventoryOf(entity);
   const rng = engine.rngStream('demo.autopilot');
 
-  if (vitals.thirst > 40) engine.postCommand({ kind: 'player.drinkWild', data: {} });
-  if (vitals.hunger > 40) {
-    const food = ['bread', 'cookedMeat', 'berries', 'rawMeat'].find((f) => (inventory.get(f) ?? 0) > 0);
+  if (vitals.thirst > 30) engine.postCommand({ kind: 'player.drinkWild', data: {} });
+  if (vitals.hunger > 30) {
+    const food = ['bread', 'stew', 'cookedMeat', 'cookedFish', 'berries', 'rawMeat'].find(
+      (f) => (inventory.get(f) ?? 0) > 0,
+    );
     if (food) engine.postCommand({ kind: 'player.eat', data: { item: food } });
-    else engine.postCommand({ kind: 'player.forage', data: {} });
+    else {
+      engine.postCommand({ kind: 'player.forage', data: {} });
+      engine.postCommand({ kind: 'player.forage', data: {} });
+    }
   }
-  // Rotate daily work: gather, hunt, explore.
-  const job = day % 3;
+  if ((inventory.get('rawMeat') ?? 0) > 0) {
+    engine.postCommand({ kind: 'player.craft', data: { recipe: 'cookMeat' } });
+  }
+  if (vitals.fatigue > 65) engine.postCommand({ kind: 'player.sleep', data: { hours: 6 } });
+
+  // One piece of "work" per slot: gather, hunt, wander.
+  const job = (day + slot) % 3;
   if (job === 0) engine.postCommand({ kind: 'player.forage', data: {} });
   else if (job === 1) engine.postCommand({ kind: 'player.hunt', data: {} });
   else engine.postCommand({ kind: 'player.move', data: { dx: rng.int(-3, 3), dy: rng.int(-3, 3) } });
-  if (vitals.fatigue > 70) engine.postCommand({ kind: 'player.sleep', data: { hours: 6 } });
 }
 
 function main(): void {
@@ -124,9 +137,12 @@ function main(): void {
 
   console.log(`\n--- SIMULATING ${args.days} DAYS ---`);
   const chronicleStart = engine.chronicle.length;
+  const SLOTS_PER_DAY = 4;
   for (let day = 0; day < args.days; day++) {
-    autopilot(engine, day);
-    engine.advanceTicks(TICKS_PER_DAY);
+    for (let slot = 0; slot < SLOTS_PER_DAY; slot++) {
+      autopilot(engine, day, slot);
+      engine.advanceTicks(TICKS_PER_DAY / SLOTS_PER_DAY);
+    }
     if ((day + 1) % 8 === 0 || day === args.days - 1) {
       const living = cities.cities().filter((c) => !c.ruined);
       const totalPop = living.reduce((sum, c) => sum + c.population, 0);

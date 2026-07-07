@@ -171,9 +171,12 @@ export const economyModule: GameModule = {
             const def = GOOD_DEFS[good];
             const g = market.get(good)!;
             const isFarmGood = good === 'grain' || good === 'vegetables' || good === 'fruit' || good === 'livestock';
+            // Hinterland self-provisioning: every city covers ~75% of its own
+            // staple consumption; specialization and trade fight over the rest.
+            const selfProvision = def.cls === 'staple' ? (CONSUMPTION[good] ?? 0) * per1000 * 0.75 : 0;
             const produced =
               ((production as Partial<Record<GoodId, number>>)[good] ?? 0) * per1000 * (isFarmGood ? seasonFarm : 1) +
-              (def.cls === 'staple' ? per1000 * 2 : 0); // every city feeds itself a little
+              selfProvision;
             let consumed = (CONSUMPTION[good] ?? 0) * per1000;
             if (city.specialization === 'militaryStronghold' && (good === 'weapons' || good === 'armor')) {
               consumed += per1000 * 3;
