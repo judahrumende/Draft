@@ -127,19 +127,24 @@ export const ecosystemModule: GameModule = {
 
         // Predation: predators eat from local prey pools.
         if (def.prey.length > 0 && pop > 0) {
-          const need = pop * 0.4 * scale;
+          // ~1 kill per predator per 20 days keeps prey/predator oscillation
+          // alive without deterministic extinction spirals.
+          const need = pop * 0.05 * scale;
           let taken = 0;
           const available = def.prey.reduce((sum, prey) => sum + p.pops[prey], 0);
           for (const prey of def.prey) {
             if (available <= 0) break;
             const share = (p.pops[prey] / available) * need;
-            const eaten = Math.min(p.pops[prey] * 0.2, share);
+            const eaten = Math.min(p.pops[prey] * 0.15, share);
             p.pops[prey] = Math.max(0, p.pops[prey] - eaten);
             taken += eaten;
           }
           const fed = need > 0 ? taken / need : 1;
           if (fed > 0.8) next *= 1 + 0.01 * scale;
           else if (fed < 0.4) next *= 1 - 0.03 * scale;
+          // Even well-fed carnivores are territory-limited: the well-fed
+          // bonus must not compound past carrying capacity.
+          next = Math.min(next, cap * 1.15);
         }
         // Below one animal the line is extinct locally — snap to zero so
         // multiplicative decline cannot leave immortal fractional ghosts.

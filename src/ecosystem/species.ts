@@ -47,22 +47,22 @@ export const SPECIES_DEFS: Record<SpeciesId, SpeciesDef> = {
   },
   fox: {
     diet: 'carnivore', prey: ['rabbit', 'chicken'], biomes: ['forest', 'plains', 'taiga'], tolerated: ['tundra', 'snow'],
-    r: 0.01, density: 120, packSize: 1, migratory: false, breedingSeason: 'winter',
+    r: 0.01, density: 60, packSize: 1, migratory: false, breedingSeason: 'winter',
     yield: { meat: 1, hide: 2 }, combat: { attack: 3, defense: 1, speed: 1.8, aggressive: false }, livestock: false,
   },
   wolf: {
     diet: 'carnivore', prey: ['deer', 'rabbit', 'sheep', 'elk'], biomes: ['forest', 'taiga', 'tundra'], tolerated: ['mountain', 'snow', 'plains'],
-    r: 0.008, density: 90, packSize: 5, migratory: false, breedingSeason: 'winter',
+    r: 0.008, density: 50, packSize: 5, migratory: false, breedingSeason: 'winter',
     yield: { meat: 2, hide: 3 }, combat: { attack: 9, defense: 3, speed: 1.7, aggressive: true }, livestock: false,
   },
   bear: {
     diet: 'omnivore', prey: ['riverFish', 'deer', 'sheep', 'pig'], biomes: ['forest', 'taiga', 'mountain'], tolerated: ['snow', 'tundra'],
-    r: 0.004, density: 40, packSize: 1, migratory: false, breedingSeason: 'summer',
+    r: 0.004, density: 22, packSize: 1, migratory: false, breedingSeason: 'summer',
     yield: { meat: 10, hide: 5 }, combat: { attack: 16, defense: 8, speed: 1.2, aggressive: true }, livestock: false,
   },
   mountainLion: {
     diet: 'carnivore', prey: ['deer', 'wildGoat', 'sheep'], biomes: ['mountain', 'snowyMountain'], tolerated: ['forest', 'savanna'],
-    r: 0.006, density: 50, packSize: 1, migratory: false, breedingSeason: 'spring',
+    r: 0.006, density: 28, packSize: 1, migratory: false, breedingSeason: 'spring',
     yield: { meat: 3, hide: 4 }, combat: { attack: 12, defense: 4, speed: 1.9, aggressive: true }, livestock: false,
   },
   wildGoat: {
