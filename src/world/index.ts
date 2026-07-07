@@ -133,7 +133,8 @@ export const worldModule: GameModule = {
         const biome = terrain.biomeAt(x, y);
         if (terrain.isWater(x, y)) continue;
         const kind = pickStructureKind(rng, biome, terrain.oreRichnessAt(x, y), terrain.elevationAt(x, y));
-        const id = (rx * 31 + ry) * 8 + i + 1_000_000 * (Math.abs(rx * 7 + ry * 13) % 97 + 1);
+        // Collision-free id: unique per (region cell, slot) for |r| < 4096.
+        const id = ((rx + 4096) * 8192 + (ry + 4096)) * 8 + i;
         const name = `${STRUCTURE_TITLES[kind]} ${nameFrom(rng)}`;
         const danger = Math.min(
           1,

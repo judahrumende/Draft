@@ -108,6 +108,12 @@ export const combatModule: GameModule = {
       phase: 'combat',
       cadence: 2,
       tick: (c) => {
+        // Keep the truce ledger from growing without bound over long runs.
+        if (cooldownUntil.size > 1024) {
+          for (const [e, until] of cooldownUntil) {
+            if (until <= c.clock.tick) cooldownUntil.delete(e);
+          }
+        }
         // Coarse spatial buckets keep detection near O(n) even with many
         // combatants spread across the world.
         const buckets = new Map<string, [Entity, WorldPos, string, string][]>();

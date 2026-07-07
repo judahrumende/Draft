@@ -369,10 +369,13 @@ export const cityModule: GameModule = {
           message: `${disease} breaks out in ${r.name} — ${infected} souls infected`,
         },
       );
-      // Remember the outbreak's chronicle id for downstream cause threading.
-      const entry = c.chronicle.latest(1)[0];
-      if (r.plague && entry) r.plague.causeId = causeId ?? undefined;
     };
+
+    // Thread PlagueEnded back to its own outbreak's chronicle entry.
+    ctx.bus.on(PlagueOutbreak, (p, entry) => {
+      const r = records.get(p.city);
+      if (r?.plague && entry) r.plague.causeId = entry.id;
+    });
 
     // ---------------- Listeners ----------------
     ctx.bus.on(LivestockRaided, (p, entry) => {

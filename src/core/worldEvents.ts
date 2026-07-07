@@ -268,12 +268,13 @@ export const TechDiscovered = defineEvent<{ faction: FactionId; tech: TechId }>(
   'faction:techDiscovered',
   { significant: true },
 );
+// Bookkeeping, not story: SiegeEnded/Rebellion already chronicle the drama.
 export const CityChangedHands = defineEvent<{
   city: CityId;
   from?: FactionId;
   to: FactionId;
   how: 'conquest' | 'treaty' | 'rebellion' | 'founding';
-}>('faction:cityChangedHands', { significant: true });
+}>('faction:cityChangedHands');
 
 // ---------------------------------------------------------------------------
 // Ecosystem
